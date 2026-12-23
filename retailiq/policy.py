@@ -16,7 +16,7 @@ def simulate(seed=42):
             for i, row in enumerate(outcomes):
                 avg = total / np.maximum(n, 1)
                 if method == "random" or (method == "epsilon" and rng.random() < 0.1):
-                    action = rng.integers(4)
+                    action = int(rng.integers(4))
                 elif method == "fixed":
                     action = 0
                 elif method == "ucb":

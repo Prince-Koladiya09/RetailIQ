@@ -14,7 +14,7 @@ def rank(x, products, user, k=5, exclude=(), blocked=()):
         u, s, vt = np.linalg.svd(m.to_numpy(), full_matrices=False)
         factors = (u[m.index.get_loc(user), :4] * s[:4]) @ vt[:4]
         parts = [pop, v @ cosine_similarity(m.T), v @ cosine_similarity(content), factors]
-        scores = sum(p / max(1, p.max()) for p in parts) / 4
+        scores = np.asarray(sum(p / max(1, p.max()) for p in parts)) / 4
         reason = "history and catalog similarity"
     else:
         scores, reason = pop, "popular products"
