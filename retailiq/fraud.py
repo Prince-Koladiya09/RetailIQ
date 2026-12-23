@@ -8,6 +8,10 @@ def fraud(path, delay_seconds=86400, budget=50):
     df = pd.read_csv(
         path, usecols=["TransactionID", "TransactionDT", "TransactionAmt", "isFraud"]
     ).sort_values("TransactionDT")
+    return evaluate(df, delay_seconds, budget)
+
+
+def evaluate(df, delay_seconds=86400, budget=50):
     if df.TransactionID.duplicated().any() or delay_seconds < 0 or budget < 1:
         raise ValueError("invalid benchmark")
     cut = df.TransactionDT.quantile(0.8)
@@ -19,7 +23,12 @@ def fraud(path, delay_seconds=86400, budget=50):
             raise ValueError("need both labels")
     for name, model in [
         ("logistic", LogisticRegression()),
-        ("forest", RandomForestClassifier(random_state=42, class_weight="balanced")),
+        (
+            "forest",
+            RandomForestClassifier(
+                n_estimators=30, max_depth=10, random_state=42, class_weight="balanced"
+            ),
+        ),
     ]:
         model.fit(train[["TransactionAmt"]], train.isFraud)
         p = model.predict_proba(test[["TransactionAmt"]])[:, 1]

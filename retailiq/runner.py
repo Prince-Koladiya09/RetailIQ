@@ -26,6 +26,10 @@ def clean(v):
 def run(org, task, params):
     key = params["snapshot"]
     t = read(org, key)
+    if "orders" not in t:
+        from .benchmarks import report
+
+        return clean(dict(task=task, snapshot=key, **report(t, task)))
     x = analytics.lines(t)
     config = params.get("config", {})
     model = None
