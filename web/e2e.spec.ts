@@ -22,3 +22,21 @@ test("inspect, export, run and review", async ({ page }) => {
   await page.getByText("Forecast", { exact: true }).last().click();
   await expect(page.getByText(/Stockouts may censor/)).toBeVisible();
 });
+
+test("Data hub Features shows numeric versions without model controls", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(process.env.TEST_URL || "http://127.0.0.1:3100");
+  await page.getByLabel("Access token").fill(process.env.TEST_TOKEN!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Data hub" }).click();
+  await page.getByRole("button", { name: "Features" }).click();
+  await expect(
+    page.getByRole("row", { name: "version 1", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/Candidate|Champion/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Promote" })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

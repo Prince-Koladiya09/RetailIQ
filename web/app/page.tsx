@@ -398,38 +398,40 @@ export default function Home() {
               </article>
             ) : (
               <>
-                {active.result.version && (
-                  <p>
-                    {active.champion === current ? "Champion" : "Candidate"} ·{" "}
-                    {active.result.version.slice(0, 12)}{" "}
-                    {role === "admin" && (
-                      <button
-                        onClick={() => {
-                          const mode =
-                            active.champion === current
-                              ? "rollback"
-                              : "promote";
-                          const reason = prompt(
-                            "Confirm " +
-                              mode +
-                              " for " +
-                              active.result.version +
-                              ". Enter review reason",
-                          );
-                          if (reason)
-                            act(async () => {
-                              await api("models/" + current + "/" + mode, {
-                                expected: active.champion,
-                                reason,
+                {groups.Models.includes(active.task) &&
+                  typeof active.result.version === "string" &&
+                  active.result.version.length > 0 && (
+                    <p>
+                      {active.champion === current ? "Champion" : "Candidate"} ·{" "}
+                      {active.result.version.slice(0, 12)}{" "}
+                      {role === "admin" && (
+                        <button
+                          onClick={() => {
+                            const mode =
+                              active.champion === current
+                                ? "rollback"
+                                : "promote";
+                            const reason = prompt(
+                              "Confirm " +
+                                mode +
+                                " for " +
+                                active.result.version +
+                                ". Enter review reason",
+                            );
+                            if (reason)
+                              act(async () => {
+                                await api("models/" + current + "/" + mode, {
+                                  expected: active.champion,
+                                  reason,
+                                });
                               });
-                            });
-                        }}
-                      >
-                        {active.champion === current ? "Rollback" : "Promote"}
-                      </button>
-                    )}
-                  </p>
-                )}
+                          }}
+                        >
+                          {active.champion === current ? "Rollback" : "Promote"}
+                        </button>
+                      )}
+                    </p>
+                  )}
                 <Report key={current} data={active.result} />
               </>
             )}
