@@ -1,0 +1,36 @@
+from fastapi.testclient import TestClient
+
+from retailiq.api import app
+from retailiq.auth import token
+from retailiq.jobs import work
+
+
+def test_integration_api():
+    c = TestClient(app, base_url="http://test/api/v1/")
+    assert c.get("jobs").status_code == 401
+    c.headers["Authorization"] = "Bearer " + token("viewer")
+    assert c.post("runs", json=dict(task="import")).status_code == 403
+    c.headers["Authorization"] = "Bearer " + token()
+
+    def run(task, key=""):
+        r = c.post("runs", json=dict(task=task, snapshot=key))
+        assert r.status_code == 202, r.text
+        id = r.json()["job_id"]
+        while work():
+            pass
+        a = c.get("jobs/" + id).json()
+        assert a["state"] == "succeeded", a
+        return id, a["result"]["snapshot"]
+
+    _, key = run("import")
+    a, _ = run("sales", key)
+    b, _ = run("sales", key)
+    for mode, id, expect, target in [
+        ("promote", a, None, a),
+        ("promote", b, a, b),
+        ("rollback", b, b, a),
+    ]:
+        r = c.post(f"models/{id}/{mode}", json=dict(expected=expect, reason="test"))
+        assert r.json()["champion"] == target, r.text
+    c.headers["Authorization"] = "Bearer " + token("admin", "other")
+    assert c.get("jobs/" + a).status_code == 403
