@@ -1,0 +1,257 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #142e32;
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+}
+h1,
+h2,
+p {
+  margin: 0 0 14px;
+}
+h1 {
+  letter-spacing: -1.4px;
+  font-size: 34px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+aside {
+  background: #102c31;
+  color: white;
+  padding: 30px 20px;
+  min-height: 100vh;
+}
+aside h2 {
+  font-size: 25px;
+  padding: 0 12px;
+  margin-bottom: 32px;
+}
+aside span {
+  color: #70e4c3;
+}
+nav {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 42px;
+}
+button,
+input,
+select {
+  font: inherit;
+  padding: 9px 14px;
+  border: 1px solid #d5dfdf;
+  background: white;
+  color: inherit;
+  border-radius: 8px;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:hover,
+button[aria-current="true"] {
+  background: #d9f6eb;
+  color: #11433b;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+aside button {
+  background: none;
+  border: none;
+  text-align: left;
+  color: #c8d9db;
+}
+button.primary {
+  background: #087361;
+  color: white;
+  border-color: #087361;
+  font-weight: 600;
+}
+main {
+  padding: 40px clamp(16px, 4vw, 70px);
+  width: 100%;
+  max-width: 1450px;
+  margin: auto;
+  margin-top: 0;
+}
+.bar,
+header,
+form,
+.tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+form,
+.tabs {
+  justify-content: flex-start;
+  margin: 12px 0 24px;
+  align-items: end;
+}
+label input {
+  display: block;
+  width: 120px;
+}
+small,
+label {
+  color: #52696f;
+  font-size: 13px;
+  font-weight: 550;
+}
+article {
+  background: white;
+  border: 1px solid #e0e6e7;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 8px #17353805;
+  min-width: 0;
+}
+.badge {
+  background: #d7f2e8;
+  color: #105e50;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 14px;
+}
+strong {
+  display: block;
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: -1px;
+}
+.plot {
+  display: flex;
+  gap: 1%;
+  align-items: end;
+  height: 215px;
+  margin: 22px 0 10px;
+  background: repeating-linear-gradient(#edf2f3 0 1px, transparent 1px 25%);
+}
+.plot > div {
+  flex: 1;
+  background: #24a28b;
+  border-radius: 5px 5px 0 0;
+  position: relative;
+}
+.plot > div:hover,
+.plot > div:focus {
+  background: #095951;
+}
+.plot span {
+  display: none;
+  position: absolute;
+  bottom: 95%;
+  background: #0e2b30;
+  color: white;
+  padding: 6px;
+  border-radius: 6px;
+  z-index: 2;
+  white-space: nowrap;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.plot div:hover span,
+.plot div:focus span {
+  display: block;
+}
+.table {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  font-size: 14px;
+}
+td,
+th,
+.job {
+  padding: 11px 12px;
+  border-bottom: 1px solid #e2ebeb;
+  overflow-wrap: anywhere;
+}
+th {
+  background: #f4f7f8;
+  color: #53686b;
+}
+summary {
+  color: #066c60;
+}
+details {
+  min-width: 130px;
+}
+details[open] {
+  min-width: 280px;
+}
+.login {
+  max-width: 580px;
+  margin: 10vh auto;
+}
+p[role="alert"] {
+  color: #9f2929;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ef9f43;
+}
+@media (max-width: 800px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    min-height: 0;
+    padding: 12px;
+  }
+  aside h2 {
+    margin: 0;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+    margin: 5px 0;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+  main {
+    padding-top: 22px;
+  }
+  article {
+    padding: 14px;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  header {
+    margin-bottom: 20px;
+  }
+}

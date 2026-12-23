@@ -1,1 +1,23 @@
-{"name":"retailiq-web","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start","test":"playwright test","check":"tsc --noEmit"},"dependencies":{"next":"^16.0.0","react":"^19.2.0","react-dom":"^19.2.0"},"devDependencies":{"typescript":"^5.9.0","@types/react":"^19","@types/node":"^24","@playwright/test":"^1.56.0"}}
+{
+  "name": "retailiq-web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "playwright test",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0"
+  }
+}
