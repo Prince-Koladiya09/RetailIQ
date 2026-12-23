@@ -4,6 +4,10 @@ A local retail analytics workspace with FastAPI, a SQL-backed worker, Next.js an
 
 ![Synthetic dashboard showing 4,705 orders](docs/overview.png)
 
+## Real datasets
+
+Open **Data hub → Import** to choose Olist, Online Retail II, M5, Instacart or IEEE-CIS. Follow the [catalog guide](docs/catalog.md) to prepare local inputs on a fresh installation. The source files stay outside Git. Use the snapshot selector to switch reports.
+
 ## Docker quick start
 
 Use Docker Desktop with Linux containers and Python 3.12 to generate a local database password once. Skip the first command if you already configured .env. Use a URL-safe password. Keep .env private.

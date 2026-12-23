@@ -24,4 +24,4 @@ Canonical inputs require four trusted Parquet files.
 
 Orders and lines use unique keys. Use consistent identifiers and one currency. Times should be UTC. Only completed and delivered orders enter metrics. Imports stage raw bytes by digest and limit each file to 100 MB. Invalid jobs retain raw evidence and never publish a partial manifest. A failed import can be corrected by supplying changed bytes. Source status in the UI comes from the import record.
 
-The browser displays recent history, capped at 200 jobs. Use API pagination for older records. Forecasting caps the number of SKUs at 100. Basket and ranking calculations target small catalogs. Real benchmark files and weights were not distributed or tested.
+The browser displays recent history, capped at 200 jobs. Use API pagination for older records. Generic forecasting caps the number of SKUs at 100. Basket and ranking calculations target small catalogs. The [local dataset catalog](catalog.md) explains the dedicated real-data workflows and reporting limits.
