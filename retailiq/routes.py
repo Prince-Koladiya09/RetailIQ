@@ -220,3 +220,78 @@ def export(id: str, user: Identity = Depends(identity)):
             raise HTTPException(403, "Aggregate exports only")
         audit(c, user.org, user.actor, "export", id)
         return json.loads(r.result)
+
+
+@router.get("/metrics")
+def metrics(user: Identity = Depends(identity)):
+    from fastapi.responses import PlainTextResponse
+
+    if user.role != "admin":
+        raise HTTPException(403, "Admin required")
+    with engine.connect() as c:
+        rows = c.execute(
+            text(
+                "select state,count(*) as n,sum(attempt) as attempts from jobs where org=:org group by state"
+            ),
+            dict(org=user.org),
+        )
+        return PlainTextResponse(
+            "".join(
+                f'retailiq_jobs{{state="{r.state}"}} {r.n}\nretailiq_attempts{{state="{r.state}"}} {r.attempts}\n'
+                for r in rows
+            )
+        )
+
+
+@router.get("/predictions/{task}/{snapshot}")
+def published(task: str, snapshot: str, user: Identity = Depends(identity)):
+    with engine.connect() as c:
+        id = c.scalar(
+            text(
+                "select current_id from aliases where org=:org and task=:task and snapshot=:snapshot"
+            ),
+            dict(org=user.org, task=task, snapshot=snapshot),
+        )
+        if not id or task not in ["churn", "sales", "clv"]:
+            raise HTTPException(404, "No published predictions")
+        data = json.loads(get(c, user, id).result)
+        return {
+            k: data[k]
+            for k in ("task", "version", "snapshot", "as_of", "units", "horizon", "predictions")
+        }
+
+
+@router.post("/anomalies/{id}/review")
+def review(id: str, line: str, disposition: str, user: Identity = Depends(identity)):
+    import time
+
+    if user.role == "viewer":
+        raise HTTPException(403, "Review role required")
+    if disposition not in ["investigate", "dismiss", "escalate"]:
+        raise HTTPException(422, "Unknown disposition")
+    with engine.begin() as c:
+        r = get(c, user, id)
+        if (
+            r.task != "anomalies"
+            or r.state != "succeeded"
+            or not any(
+                a["line"] == line
+                for m in json.loads(r.result)["detectors"].values()
+                for a in m["alerts"]
+            )
+        ):
+            raise HTTPException(404, "Alert unavailable")
+        c.execute(
+            text("insert into reviews values (:key,:org,:job,:line,:actor,:disposition,:ts)"),
+            dict(
+                key=uid(),
+                org=user.org,
+                job=id,
+                line=line,
+                actor=user.actor,
+                disposition=disposition,
+                ts=time.time(),
+            ),
+        )
+        audit(c, user.org, user.actor, disposition, id)
+    return dict(recorded=True, verified_label=False)

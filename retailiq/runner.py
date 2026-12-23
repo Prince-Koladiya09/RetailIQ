@@ -7,7 +7,7 @@ from .artifacts import save
 from .data import digest, read
 from .db import home, uid
 
-TASKS = "overview profile features churn sales clv segments anomalies forecast recommendations baskets reviews vision experiment causal inventory price simulation".split()
+TASKS = "overview profile features churn sales clv segments anomalies forecast recommendations baskets reviews vision experiment causal inventory price simulation drift".split()
 MODELS = {"churn", "sales", "clv", "reviews", "vision"}
 
 
