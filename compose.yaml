@@ -1,0 +1,48 @@
+name: retailiq
+x-server: &server
+  build: .
+  environment:
+    DATABASE_URL: postgresql+psycopg://retail:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db/retail
+    OMP_NUM_THREADS: 1
+    OPENBLAS_NUM_THREADS: 1
+  volumes: [private:/app/.local]
+  mem_limit: 2g
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: retail
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","retail"]
+      interval: 5s
+      retries: 20
+  setup:
+    <<: *server
+    command: python -m retailiq demo
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *server
+    ports: ["127.0.0.1:8210:8000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      retries: 10
+  worker:
+    <<: *server
+    command: python -m retailiq.jobs
+    restart: unless-stopped
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  web:
+    build: web
+    ports: ["127.0.0.1:3210:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  private:
+  postgres:
