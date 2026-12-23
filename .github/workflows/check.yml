@@ -34,3 +34,22 @@ jobs:
       - run: make test-integration
         env:
           TEST_DB: postgresql+psycopg://postgres@localhost/postgres
+  delivery:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, postgres]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build versioned release images
+        run: |
+          docker build -t retailiq-api:${{ github.sha }} .
+          docker build -t retailiq-web:${{ github.sha }} web
+          docker save retailiq-api:${{ github.sha }} retailiq-web:${{ github.sha }} | gzip > images.tar.gz
+          sha256sum images.tar.gz > images.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retailiq-${{ github.sha }}
+          path: |
+            images.tar.gz
+            images.sha256
+          retention-days: 7

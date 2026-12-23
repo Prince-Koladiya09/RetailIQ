@@ -7,7 +7,10 @@ test("inspect, export, run and review", async ({ page }) => {
   const file = page.waitForEvent("download");
   await page.getByText("Export JSON").click();
   expect((await file).suggestedFilename()).toBe("overview.json");
-  await page.getByText("Customers", { exact: true }).first().click();
+  await page
+    .getByText("Customer intelligence", { exact: true })
+    .first()
+    .click();
   await expect(page.getByText(/Validation winner/)).toBeVisible();
   await page.getByText("Run analysis").click();
   await expect(page.getByLabel("Run history").locator("option")).toHaveCount(2);
@@ -16,14 +19,14 @@ test("inspect, export, run and review", async ({ page }) => {
   await page.getByText("Promote").click();
   await expect(page.getByText("Rollback")).toBeVisible();
   await page
-    .getByRole("button", { name: "Sales", exact: true })
+    .getByRole("button", { name: "Forecasting center", exact: true })
     .first()
     .click();
-  await page.getByText("Forecast", { exact: true }).last().click();
-  await expect(page.getByText(/Stockouts may censor/)).toBeVisible();
+
+  await expect(page.getByText(/Stockouts may censor/).first()).toBeVisible();
 });
 
-test("Data hub Features shows numeric versions without model controls", async ({
+test("Data explorer Features shows numeric versions without model controls", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -31,7 +34,7 @@ test("Data hub Features shows numeric versions without model controls", async ({
   await page.goto(process.env.TEST_URL || "http://127.0.0.1:3100");
   await page.getByLabel("Access token").fill(process.env.TEST_TOKEN!);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: "Data hub" }).click();
+  await page.getByRole("button", { name: "Data explorer" }).click();
   await page.getByRole("button", { name: "Features" }).click();
   await expect(
     page.getByRole("row", { name: "version 1", exact: true }),

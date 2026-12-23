@@ -33,6 +33,10 @@ def test_integration_api():
         r = c.post(f"models/{id}/{mode}", json=dict(expected=expect, reason="test"))
         assert r.json()["champion"] == target, r.text
     assert c.get("predictions/sales/" + key).json()["predictions"]
+    features = dict(recency=8, frequency=2, monetary=14, units=3)
+    response = c.post("predictions/sales/" + key, json=features)
+    assert response.status_code == 200 and response.json()["model_id"] == a
+    assert c.post("predictions/sales/" + key, json={**features, "units": -1}).status_code == 422
     alert, _ = run("anomalies", key)
     line = c.get("jobs/" + alert).json()["result"]["detectors"]["iqr"]["alerts"][0]["line"]
     assert not c.post(
