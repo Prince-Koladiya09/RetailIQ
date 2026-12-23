@@ -1,0 +1,25 @@
+digraph Entities {
+ graph [rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.37, ranksep=0.5, fontname="Times New Roman"]
+ node [shape=box, style="rounded,filled", fillcolor="#E8F1F8", color="#58758D", fontname="Times New Roman", fontsize=12, margin="0.14,0.10"]
+ edge [color="#526579", fontname="Times New Roman", fontsize=10, arrowsize=0.65]
+ cust [label="CUSTOMERS\ncustomer_id (PK)"]
+ orders [label="ORDERS\norder_id (PK)\ncustomer_id (FK)"]
+ item [label="ORDER_ITEMS\nline_id (PK)\norder_id, product_id (FK)"]
+ prod [label="PRODUCTS\nproduct_id (PK)"]
+ pay [label="PAYMENTS\npayment_id (PK)\norder_id (FK)"]
+ rev [label="REVIEWS\nreview_id (PK)\norder_id, product_id (nullable FK)"]
+ inv [label="INVENTORY\nproduct_id, warehouse_id, observed_at (PK)"]
+ img [label="PRODUCT_IMAGES\nimage_id (PK)\nproduct_id (nullable FK)"]
+ cust -> orders [label="1 : many"]
+ orders -> item [label="1 : many"]
+ prod -> item [label="1 : many"]
+ orders -> pay [label="1 : many"]
+ orders -> rev [label="optional"]
+ prod -> rev [label="optional"]
+ prod -> inv [label="1 : many"]
+ prod -> img [label="optional"]
+ {rank=same;cust;prod}
+ {rank=same;item;rev;pay}
+ {rank=same;inv;img}
+ item -> inv [style=invis]
+}

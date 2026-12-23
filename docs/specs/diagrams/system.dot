@@ -1,0 +1,25 @@
+digraph RetailIQ {
+ graph [rankdir=TB, bgcolor="white", pad=0.18, nodesep=0.30, ranksep=0.46, fontname="Times New Roman", fontsize=12]
+ node [shape=box, style="rounded,filled", fillcolor="#E8F1F8", color="#58758D", fontname="Times New Roman", fontsize=13, margin="0.15,0.11"]
+ edge [color="#526579", fontname="Times New Roman", fontsize=10, arrowsize=0.7]
+ browser [label="Analyst / ML engineer / admin\nNext.js browser application"]
+ api [label="FastAPI application\nRBAC, DTOs, service wiring", fillcolor="#DAE7F2"]
+ db [label="PostgreSQL\nmetadata, outbox, results, audit", fillcolor="#F4F5F6"]
+ redis [label="Redis / Celery\njob transport"]
+ worker [label="Celery worker\nTaskRunner + scheduler", fillcolor="#DAE7F2"]
+ domain [label="Analytics + ML domain\nfeatures, models, evaluation, decisions"]
+ raw [label="Private object store\nraw, Parquet, model artifacts", fillcolor="#F4F5F6"]
+ mlflow [label="MLflow tracking\nexperiments and model artifacts", fillcolor="#F4F5F6"]
+ logs [label="Logs / metrics / drift\nPrometheus and reports", fillcolor="#F4F5F6"]
+ browser -> api [label="HTTPS / JSON"]
+ api -> db [label="transaction / read",dir=both]
+ api -> redis [label="outbox dispatcher"]
+ redis -> worker [label="task / retry"]
+ worker -> domain [label="execute"]
+ worker -> db [label="status + results"]
+ domain -> raw [label="read / write",dir=both]
+ domain -> mlflow [label="track"]
+ worker -> logs [label="telemetry"]
+ {rank=same;db;redis}
+ {rank=same;raw;mlflow;logs}
+}
