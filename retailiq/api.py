@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from .db import engine, uid
+from .routes import router
 
 app = FastAPI(title="RetailIQ", version="1.0")
 
@@ -52,3 +53,6 @@ def ready():
     except Exception:
         raise HTTPException(503, "Migration required or database unavailable")
     return live()
+
+
+app.include_router(router)
