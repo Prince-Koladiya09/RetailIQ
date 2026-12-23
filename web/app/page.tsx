@@ -7,12 +7,19 @@ const groups: Record<string, string[]> = {
   Customers: ["churn", "segments", "clv"],
   Sales: ["sales", "forecast"],
   Discovery: ["recommendations", "baskets"],
-  Risk: ["anomalies"],
+  Risk: ["anomalies", "fraud"],
   Products: ["reviews", "vision"],
   Evidence: ["experiment", "causal"],
   Decisions: ["inventory", "price", "simulation"],
   Models: ["churn", "sales", "clv", "reviews", "vision"],
   Operations: ["jobs", "drift"],
+};
+type Dataset = {
+  id: string;
+  name: string;
+  description: string;
+  available: boolean;
+  tasks: string[];
 };
 type Job = {
   source?: string;
@@ -24,7 +31,6 @@ type Job = {
   created: number;
 };
 const defaults: Record<string, Record<string, number>> = {
-  import: { seed: 42 },
   experiment: { effect: 2, n: 2000 },
   inventory: {
     stock: 10,
@@ -48,6 +54,8 @@ export default function Home() {
     [role, setRole] = useState(""),
     [error, fail] = useState(""),
     [jobs, update] = useState<Job[]>([]),
+    [datasets, setDatasets] = useState<Dataset[]>([]),
+    [source, setSource] = useState(""),
     [group, nav] = useState("Overview"),
     [task, view] = useState("overview"),
     [snapshot, select] = useState(""),
@@ -55,11 +63,31 @@ export default function Home() {
     [detail, display] = useState<any>(),
     [refresh, tick] = useState(0),
     [busy, wait] = useState(false);
-  const snapshots = jobs.filter(
+  const imports = jobs.filter(
     (j) => j.task === "import" && j.state === "succeeded",
   );
+  const snapshots = imports.filter(
+    (j, i) => imports.findIndex((x) => x.snapshot === j.snapshot) === i,
+  );
   const key = snapshot || snapshots[0]?.snapshot || "";
-  const history = jobs.filter((j) => j.task === task && j.snapshot === key);
+  const selected = snapshots.find((j) => j.snapshot === key);
+  const dataset = datasets.find((d) => d.id === selected?.source);
+  const choice =
+    datasets.find((d) => d.id === source) ||
+    dataset ||
+    datasets.find((d) => d.available) ||
+    datasets[0];
+  const importing = task === "import";
+  const allowed = importing
+    ? choice?.available
+    : dataset
+      ? dataset.tasks.includes(task)
+      : task !== "fraud";
+  const history = jobs.filter(
+    (j) =>
+      j.task === task &&
+      (importing ? j.source === choice?.id : j.snapshot === key),
+  );
   const current = id || history[0]?.id;
   const pending = jobs.some((j) => ["queued", "running"].includes(j.state));
   const active = detail?.id === current ? detail : null;
@@ -92,6 +120,7 @@ export default function Home() {
       .then(([s, j]) => {
         if (valid) {
           setRole(s.role);
+          setDatasets(s.datasets);
           update(j);
           sessionStorage.setItem("access", token);
         }
@@ -120,7 +149,17 @@ export default function Home() {
       valid = false;
     };
   }, [current, refresh]);
+  useEffect(() => {
+    if (
+      active?.task === "import" &&
+      active.state === "succeeded" &&
+      active.id === id
+    ) {
+      select(active.result.snapshot);
+    }
+  }, [active, id]);
   function change(t: string) {
+    setSource("");
     view(t);
     pick("");
     fail("");
@@ -216,22 +255,23 @@ export default function Home() {
           </div>
           <div>
             <span className="badge">
-              {snapshots.find((j) => j.snapshot === key)?.source ===
-              "retail_demo"
+              {selected?.source === "retail_demo"
                 ? "Synthetic"
-                : snapshots.find((j) => j.snapshot === key)?.source}{" "}
-              · {snapshots.find((j) => j.snapshot === key)?.currency}
+                : dataset?.name || selected?.source || "No snapshot"}
+              {selected?.currency && " · " + selected.currency}
             </span>{" "}
             <select
               aria-label="Snapshot"
               value={key}
               onChange={(e) => {
                 select(e.target.value);
+                setSource("");
                 pick("");
               }}
             >
               {snapshots.map((j) => (
                 <option value={j.snapshot} key={j.id}>
+                  {datasets.find((d) => d.id === j.source)?.name || j.source} ·{" "}
                   {j.snapshot.slice(0, 10)}
                 </option>
               ))}
@@ -278,6 +318,42 @@ export default function Home() {
           </article>
         ) : (
           <>
+            {importing && (
+              <article>
+                <h2>Real datasets</h2>
+                <label>
+                  Dataset{" "}
+                  <select
+                    aria-label="Dataset"
+                    value={choice?.id || ""}
+                    onChange={(e) => {
+                      setSource(e.target.value);
+                      pick("");
+                      fail("");
+                    }}
+                  >
+                    {datasets.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                        {d.available ? "" : " (unavailable)"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p>{choice?.description}</p>
+                <small>
+                  {choice?.available
+                    ? "Ready to import · " + choice.tasks.map(label).join(", ")
+                    : "No prepared files available for this source."}
+                </small>
+              </article>
+            )}
+            {!allowed && !importing && (
+              <p role="status">
+                This analysis is unavailable for the selected dataset. Switch
+                snapshots to use a compatible source.
+              </p>
+            )}
             <form
               key={task}
               onSubmit={(e) => {
@@ -293,7 +369,7 @@ export default function Home() {
                     task,
                     snapshot: key,
                     config,
-                    seed: config.seed,
+                    source: importing ? choice?.id : undefined,
                   });
                   pick(r.job_id);
                 });
@@ -315,9 +391,15 @@ export default function Home() {
                 !(role === "analyst" && groups.Models.includes(task)) && (
                   <button
                     className="primary"
-                    disabled={busy || (!key && task !== "import")}
+                    disabled={
+                      busy ||
+                      !allowed ||
+                      (importing &&
+                        ["queued", "running"].includes(active?.state)) ||
+                      (!key && !importing)
+                    }
                   >
-                    {task === "import" ? "Import demo" : "Run analysis"}
+                    {importing ? "Import dataset" : "Run analysis"}
                   </button>
                 )}
               {history.length > 0 && (
@@ -372,11 +454,13 @@ export default function Home() {
             </form>
             {!current ? (
               <article>
-                {!key
-                  ? "Import a demo snapshot in Data hub to begin."
-                  : role === "viewer"
-                    ? "No published results yet."
-                    : "No runs for this snapshot yet."}
+                {importing
+                  ? "No imports for this source yet."
+                  : !key
+                    ? "Import a dataset in Data hub to begin."
+                    : role === "viewer"
+                      ? "No published results yet."
+                      : "No runs for this snapshot yet."}
               </article>
             ) : !active ? (
               <p>Loading…</p>
