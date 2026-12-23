@@ -1,5 +1,3 @@
-
-
 def lines(t):
     o = t["orders"]
     return (
