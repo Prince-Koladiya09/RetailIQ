@@ -760,6 +760,17 @@
             "type": "string",
             "title": "Task"
           },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
           "snapshot": {
             "type": "string",
             "maxLength": 64,

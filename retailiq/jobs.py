@@ -28,6 +28,10 @@ def submit(org, actor, token, task, params):
 
 def execute(org, task, params):
     if task == "import":
+        if "catalog" in params:
+            from .catalog import ingest_catalog
+
+            return ingest_catalog(org, params["catalog"])
         if "raw" in params:
             from .importer import ingest
 

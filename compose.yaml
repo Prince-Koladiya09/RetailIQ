@@ -5,7 +5,7 @@ x-server: &server
     DATABASE_URL: postgresql+psycopg://retail:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db/retail
     OMP_NUM_THREADS: 1
     OPENBLAS_NUM_THREADS: 1
-  volumes: [private:/app/.local]
+  volumes: [private:/app/.local, "./.local/datasets/ready:/app/.local/datasets/ready:ro"]
   mem_limit: 2g
 services:
   db:

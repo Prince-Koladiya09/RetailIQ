@@ -34,6 +34,10 @@ def validate(t):
 
 def publish(org: str, source: str, t: dict, seed: int | None = None):
     validate(t)
+    return store(org, source, t, seed, t["orders"].currency.iloc[0], str(t["orders"].time.max()))
+
+
+def store(org, source, t, seed, currency, as_of, lineage=None):
     base = home / digest(org.encode())
     base.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=base) as tmp:
@@ -53,13 +57,16 @@ def publish(org: str, source: str, t: dict, seed: int | None = None):
             synthetic=source == "retail_demo",
             seed=seed,
             files=files,
-            currency=t["orders"].currency.iloc[0],
-            as_of=str(t["orders"].time.max()),
+            currency=currency,
+            as_of=as_of,
             eligibility={
                 k: k in t
                 for k in ["inventory", "reviews", "events", "fraud", "experiments", "images"]
             },
         )
+        if lineage is not None:
+            m["lineage"] = lineage
+            m["eligibility"]["fraud"] = "transactions" in t
         body = json.dumps(m, sort_keys=True)
         key = digest(body.encode())
         (path / "manifest.json").write_text(body)

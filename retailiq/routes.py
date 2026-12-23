@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from .artifacts import load
 from .auth import Identity, identity
+from .catalog import COMMON, EXTRA, available, catalog
 from .db import audit, engine, uid
 from .jobs import submit
 from .runner import MODELS, TASKS
@@ -15,6 +16,7 @@ router = APIRouter(prefix="/api/v1")
 
 class Command(BaseModel):
     task: str
+    source: str | None = None
     snapshot: str = Field(default="", max_length=64)
     seed: int = Field(default=42, ge=0, le=1000000)
     config: dict[str, float] = Field(default_factory=dict, max_length=15)
@@ -31,7 +33,7 @@ def get(c, user, id):
 
 @router.get("/session")
 def session(user: Identity = Depends(identity)):
-    return dict(**user._asdict(), tasks=TASKS)
+    return dict(**user._asdict(), tasks=TASKS, datasets=catalog(user.org))
 
 
 @router.get("/jobs")
@@ -98,8 +100,12 @@ def create(
         raise HTTPException(403, "Insufficient role")
     if body.task == "import":
         params: dict = dict(seed=body.seed)
+        if body.source is not None:
+            if user.org != "demo" or not available(body.source):
+                raise HTTPException(422, "Dataset is unavailable. Prepare the local archive first.")
+            params = dict(catalog=body.source)
     else:
-        if body.task not in TASKS:
+        if body.task not in TASKS and body.task != "fraud":
             raise HTTPException(422, "Unknown task")
         with engine.connect() as c:
             rows = c.execute(
@@ -118,6 +124,11 @@ def create(
             )
         if not m:
             raise HTTPException(404, "Snapshot unavailable")
+        source = m["source"]
+        if source in EXTRA and body.task not in COMMON + EXTRA[source]:
+            raise HTTPException(422, "This dataset does not support that analysis.")
+        if body.task == "fraud" and source != "ieee":
+            raise HTTPException(422, "Requires labeled IEEE-CIS transactions")
         if not m["synthetic"] and body.task in ["experiment", "causal", "vision", "simulation"]:
             raise HTTPException(422, "Requires synthetic fixture")
         if body.task == "reviews" and not m["eligibility"]["reviews"]:

@@ -16,7 +16,10 @@ def enqueue():
             text("select org,actor,result from jobs where task='import' and state='succeeded'")
         ).all()
     for row in rows:
-        key = json.loads(row.result)["snapshot"]
+        manifest = json.loads(row.result)
+        if "orders" not in manifest["files"]:
+            continue
+        key = manifest["snapshot"]
         submit(row.org, row.actor, f"drift:{row.actor}:{key}:{today}", "drift", dict(snapshot=key))
 
 
