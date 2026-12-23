@@ -13,3 +13,4 @@ playwright-report/
 *.db
 .cache/
 .tmp/
+pytest-of-*/
