@@ -657,6 +657,71 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Score Customer",
+        "description": "Score a 90-day history using only the currently approved artifact.",
+        "operationId": "score_customer_api_v1_predictions__task___snapshot__post",
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task"
+            }
+          },
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Snapshot"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerFeatures"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/anomalies/{id}/review": {
@@ -798,6 +863,42 @@
           "task"
         ],
         "title": "Command"
+      },
+      "CustomerFeatures": {
+        "properties": {
+          "recency": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Recency"
+          },
+          "frequency": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Frequency"
+          },
+          "monetary": {
+            "type": "number",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Monetary"
+          },
+          "units": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "title": "Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recency",
+          "frequency",
+          "monetary",
+          "units"
+        ],
+        "title": "CustomerFeatures"
       },
       "HTTPValidationError": {
         "properties": {

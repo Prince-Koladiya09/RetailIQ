@@ -1,4 +1,5 @@
 import json
+import os
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -33,7 +34,12 @@ def get(c, user, id):
 
 @router.get("/session")
 def session(user: Identity = Depends(identity)):
-    return dict(**user._asdict(), tasks=TASKS, datasets=catalog(user.org))
+    return dict(
+        **user._asdict(),
+        tasks=TASKS,
+        datasets=catalog(user.org),
+        real_only=os.getenv("RETAIL_REAL_ONLY") == "1",
+    )
 
 
 @router.get("/jobs")
@@ -59,7 +65,7 @@ def jobs(
             )
             for r in c.execute(
                 text(
-                    "select * from jobs where org=:org and (:task='' or task=:task) order by created desc,id limit :n offset :offset"
+                    "select id,state,created,task,args,case when task='import' then result end as result from jobs where org=:org and (:task='' or task=:task) order by created desc,id limit :n offset :offset"
                 ),
                 dict(org=user.org, n=limit, offset=offset, task=task),
             )
@@ -99,13 +105,15 @@ def create(
     if user.role == "viewer" or (body.task in MODELS and user.role == "analyst"):
         raise HTTPException(403, "Insufficient role")
     if body.task == "import":
+        if body.source is None and os.getenv("RETAIL_REAL_ONLY") == "1":
+            raise HTTPException(422, "Choose a registered source")
         params: dict = dict(seed=body.seed)
         if body.source is not None:
             if user.org != "demo" or not available(body.source):
                 raise HTTPException(422, "Dataset is unavailable. Prepare the local archive first.")
             params = dict(catalog=body.source)
     else:
-        if body.task not in TASKS and body.task != "fraud":
+        if body.task not in TASKS and body.task not in {"fraud", "neural"}:
             raise HTTPException(422, "Unknown task")
         with engine.connect() as c:
             rows = c.execute(
@@ -125,11 +133,19 @@ def create(
         if not m:
             raise HTTPException(404, "Snapshot unavailable")
         source = m["source"]
+        if m["synthetic"] and os.getenv("RETAIL_REAL_ONLY") == "1":
+            raise HTTPException(422, "Select an observed dataset")
         if source in EXTRA and body.task not in COMMON + EXTRA[source]:
             raise HTTPException(422, "This dataset does not support that analysis.")
         if body.task == "fraud" and source != "ieee":
             raise HTTPException(422, "Requires labeled IEEE-CIS transactions")
-        if not m["synthetic"] and body.task in ["experiment", "causal", "vision", "simulation"]:
+        if body.task == "neural" and source != "neural":
+            raise HTTPException(422, "Requires neural evaluation artifacts")
+        if (
+            not m["synthetic"]
+            and source != "hillstrom"
+            and body.task in ["experiment", "causal", "vision", "simulation"]
+        ):
             raise HTTPException(422, "Requires synthetic fixture")
         if body.task == "reviews" and not m["eligibility"]["reviews"]:
             raise HTTPException(422, "Missing review data")
@@ -310,3 +326,51 @@ def review(id: str, line: str, disposition: str, user: Identity = Depends(identi
         )
         audit(c, user.org, user.actor, disposition, id)
     return dict(recorded=True, verified_label=False)
+
+
+class CustomerFeatures(BaseModel):
+    recency: float = Field(ge=0, le=90)
+    frequency: int = Field(ge=1, le=100000)
+    monetary: float = Field(ge=0, le=1e12)
+    units: int = Field(ge=1, le=10000000)
+
+
+@router.post("/predictions/{task}/{snapshot}")
+def score_customer(
+    task: str, snapshot: str, features: CustomerFeatures, user: Identity = Depends(identity)
+):
+    """Score a 90-day history using only the currently approved artifact."""
+    import pandas as pd
+
+    from .features import SCHEMA
+
+    if user.role == "viewer":
+        raise HTTPException(403, "Analysis role required")
+    if task not in ("sales", "churn", "clv"):
+        raise HTTPException(422, "Unsupported scoring task")
+    with engine.connect() as c:
+        id = c.scalar(
+            text(
+                "select current_id from aliases where org=:org and task=:task and snapshot=:snapshot"
+            ),
+            dict(org=user.org, task=task, snapshot=snapshot),
+        )
+        if not id:
+            raise HTTPException(404, "No promoted model")
+        result = json.loads(get(c, user, id).result)
+    model, card = load(user.org, result["version"])
+    if card.get("schema") != 1 or (card["task"], card["snapshot"]) != (task, snapshot):
+        raise HTTPException(409, "Incompatible model")
+    x = pd.DataFrame([features.model_dump()], columns=SCHEMA)
+    prediction = model.predict_proba(x)[0, 1] if task == "churn" else model.predict(x)[0]
+    with engine.begin() as c:
+        audit(c, user.org, user.actor, "score", id)
+    return dict(
+        value=float(prediction),
+        task=task,
+        snapshot=snapshot,
+        model_id=id,
+        version=result["version"],
+        units=result["units"],
+        horizon=result["horizon"],
+    )

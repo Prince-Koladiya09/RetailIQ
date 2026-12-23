@@ -26,6 +26,28 @@ def clean(v):
 def run(org, task, params):
     key = params["snapshot"]
     t = read(org, key)
+    if task == "inventory" and "series" in t:
+        from .forecast import backtest
+        from .inventory import Inventory
+
+        settings = dict(params["config"])
+        series = settings.pop("series")
+        if series != int(series) or not 1 <= series <= 20:
+            raise ValueError("Invalid item")
+        name = t["series"].columns[int(series) - 1]
+        prediction = backtest(t["series"][name].to_numpy(float))
+        settings["demand"] = sum(prediction["units"])
+        scenario = Inventory(**settings)
+        return clean(
+            dict(
+                task=task,
+                snapshot=key,
+                sku=name,
+                assumptions=scenario.model_dump(),
+                horizon=7,
+                **scenario.solve(),
+            )
+        )
     if "orders" not in t:
         from .benchmarks import report
 
@@ -71,9 +93,10 @@ def run(org, task, params):
 
         result = forecast(x)
     elif task == "recommendations":
+        from .personalize import personalized
         from .rank import recommend
 
-        result = recommend(t, x)
+        result = personalized(x) if t["orders"].currency.iloc[0] == "GBP" else recommend(t, x)
     elif task == "baskets":
         from .basket import basket
 
@@ -104,7 +127,8 @@ def run(org, task, params):
     elif task == "price":
         from .pricing import Price
 
-        result = Price(**config).simulate()
+        price = Price(**config)
+        result = dict(**price.simulate(), assumptions=price.model_dump())
     elif task == "simulation":
         from .policy import simulate
 

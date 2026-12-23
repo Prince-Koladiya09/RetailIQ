@@ -12,6 +12,8 @@ from .runner import TASKS
 
 def demo(command):
     migrate()
+    if command == "migrate":
+        return
     if command == "token":
         print(token(sys.argv[2] if len(sys.argv) > 2 else "admin"))
         return

@@ -8,6 +8,8 @@ from sklearn.ensemble import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
+from sklearn.feature_selection import SelectKBest, f_classif, f_regression
+from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
@@ -41,6 +43,10 @@ def train(x, task: str, seed=42):
         }
     )
     models = {}
+    for strength in (0.1, 10.0):
+        candidates[f"linear {strength}"] = (
+            LogisticRegression(C=strength) if churn else Ridge(alpha=strength)
+        )
 
     def predict(model, a):
         return model.predict_proba(a[SCHEMA])[:, 1] if churn else model.predict(a[SCHEMA])
@@ -50,7 +56,10 @@ def train(x, task: str, seed=42):
 
     scores = {}
     for name, est in candidates.items():
-        model = make_pipeline(StandardScaler(), est).fit(trainset[SCHEMA], trainset.label)
+        selector = SelectKBest(
+            f_classif if churn else f_regression, k=3 if name.startswith("linear ") else "all"
+        )
+        model = make_pipeline(selector, StandardScaler(), est).fit(trainset[SCHEMA], trainset.label)
         scores[name] = score(val.label, predict(model, val))
         models[name] = model
     winner = (max if churn else min)(scores, key=lambda k: scores[k])
@@ -75,7 +84,37 @@ def train(x, task: str, seed=42):
             rmse=m.root_mean_squared_error(y, p),
         )
     current = rfm(x, x.time.max().floor("D") + DAY)
+    imp = permutation_importance(
+        model,
+        val[SCHEMA],
+        val.label,
+        scoring="average_precision" if churn else "neg_mean_absolute_error",
+        n_repeats=4,
+        random_state=seed,
+    )
     return dict(
+        parameters={
+            k: {
+                n: v
+                for n, v in est.get_params().items()
+                if n
+                in (
+                    "alpha",
+                    "C",
+                    "n_estimators",
+                    "n_neighbors",
+                    "strategy",
+                    "kernel",
+                    "max_depth",
+                    "var_smoothing",
+                )
+            }
+            for k, est in candidates.items()
+        },
+        importance=dict(zip(SCHEMA, imp.importances_mean.tolist())),
+        selected=model[0].get_feature_names_out().tolist(),
+        validation_start=str(val.cut.min()),
+        training_rows=len(trainset),
         winner=winner,
         metric="average precision" if churn else "MAE",
         validation=scores,

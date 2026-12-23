@@ -36,7 +36,25 @@ def main():
             m = run(c, "import", source=d["id"])
             print(d["id"], m["snapshot"][:10], flush=True)
             for task in d["tasks"]:
-                if task in ["overview", "features", "profile", "baskets", "fraud", "forecast"]:
+                if task in [
+                    "overview",
+                    "features",
+                    "profile",
+                    "baskets",
+                    "fraud",
+                    "forecast",
+                    "churn",
+                    "sales",
+                    "clv",
+                    "recommendations",
+                    "segments",
+                    "drift",
+                    "anomalies",
+                    "reviews",
+                    "experiment",
+                    "causal",
+                    "neural",
+                ]:
                     result = run(c, task, snapshot=m["snapshot"])
                     print(
                         task,
