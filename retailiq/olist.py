@@ -21,7 +21,7 @@ def olist(folder: Path):
                 order=orders.order_id,
                 user=orders.customer_unique_id,
                 time=pd.to_datetime(orders.order_purchase_timestamp)
-                .dt.tz_localize("America/Sao_Paulo", ambiguous="raise", nonexistent="raise")
+                .dt.tz_localize("America/Sao_Paulo", ambiguous=False, nonexistent="raise")
                 .dt.tz_convert("UTC"),
                 status=orders.order_status,
                 currency="BRL",
