@@ -1,0 +1,88 @@
+{
+  "python": "3.12.0",
+  "platform": "Windows",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "logical": 12,
+  "p50": 18.202819199999794,
+  "p95_nearest_rank": 22.400490800000625,
+  "runs": [
+    {
+      "seconds": 14.802230400000553,
+      "peak_mib": 233.140625,
+      "output": [
+        "import 0.244 {}",
+        "overview 0.24 {'orders': 4705}",
+        "profile 0.08 {}",
+        "features 0.064 {}",
+        "churn 2.684 {'winner': 'logistic', 'test': 0.37714184943322426, 'baseline': 0.2987012987012987}",
+        "sales 0.296 {'winner': 'baseline', 'test': 36.18633540372671, 'baseline': 36.18633540372671}",
+        "clv 0.447 {'winner': 'baseline', 'test': 141.2625, 'baseline': 141.2625}",
+        "segments 0.301 {}",
+        "anomalies 0.494 {}",
+        "forecast 2.013 {}",
+        "recommendations 3.441 {'evaluation': {'precision': 0.31333333333333335, 'recall': 0.29112433862433856, 'ndcg': 0.3423128726185537, 'map': 0.24872222222222223}}",
+        "baskets 0.335 {'orders': 4705}",
+        "reviews 0.158 {'baseline': 0.17697594501718214, 'macro_f1': 1.0}",
+        "vision 0.128 {'macro_f1': 1.0, 'hit_at_3': 1.0}",
+        "experiment 0.154 {}",
+        "causal 0.094 {'effect': 1.955231277191224}",
+        "inventory 0.061 {'status': 'optimal'}",
+        "price 0.067 {}",
+        "simulation 0.176 {}",
+        "drift 0.072 {}"
+      ]
+    },
+    {
+      "seconds": 22.400490800000625,
+      "peak_mib": 232.88671875,
+      "output": [
+        "import 0.235 {}",
+        "overview 0.302 {'orders': 4705}",
+        "profile 0.977 {}",
+        "features 0.114 {}",
+        "churn 4.557 {'winner': 'logistic', 'test': 0.37714184943322426, 'baseline': 0.2987012987012987}",
+        "sales 0.615 {'winner': 'baseline', 'test': 36.18633540372671, 'baseline': 36.18633540372671}",
+        "clv 0.787 {'winner': 'baseline', 'test': 141.2625, 'baseline': 141.2625}",
+        "segments 0.865 {}",
+        "anomalies 1.02 {}",
+        "forecast 3.776 {}",
+        "recommendations 4.132 {'evaluation': {'precision': 0.31333333333333335, 'recall': 0.29112433862433856, 'ndcg': 0.3423128726185537, 'map': 0.24872222222222223}}",
+        "baskets 0.262 {'orders': 4705}",
+        "reviews 0.123 {'baseline': 0.17697594501718214, 'macro_f1': 1.0}",
+        "vision 0.088 {'macro_f1': 1.0, 'hit_at_3': 1.0}",
+        "experiment 0.123 {}",
+        "causal 0.092 {'effect': 1.955231277191224}",
+        "inventory 0.073 {'status': 'optimal'}",
+        "price 0.049 {}",
+        "simulation 0.158 {}",
+        "drift 0.065 {}"
+      ]
+    },
+    {
+      "seconds": 18.202819199999794,
+      "peak_mib": 233.39453125,
+      "output": [
+        "import 0.17 {}",
+        "overview 0.17 {'orders': 4705}",
+        "profile 0.074 {}",
+        "features 0.064 {}",
+        "churn 3.192 {'winner': 'logistic', 'test': 0.37714184943322426, 'baseline': 0.2987012987012987}",
+        "sales 0.314 {'winner': 'baseline', 'test': 36.18633540372671, 'baseline': 36.18633540372671}",
+        "clv 0.259 {'winner': 'baseline', 'test': 141.2625, 'baseline': 141.2625}",
+        "segments 0.319 {}",
+        "anomalies 0.464 {}",
+        "forecast 1.63 {}",
+        "recommendations 6.797 {'evaluation': {'precision': 0.31333333333333335, 'recall': 0.29112433862433856, 'ndcg': 0.3423128726185537, 'map': 0.24872222222222223}}",
+        "baskets 0.408 {'orders': 4705}",
+        "reviews 0.194 {'baseline': 0.17697594501718214, 'macro_f1': 1.0}",
+        "vision 0.118 {'macro_f1': 1.0, 'hit_at_3': 1.0}",
+        "experiment 0.157 {}",
+        "causal 0.113 {'effect': 1.955231277191224}",
+        "inventory 0.082 {'status': 'optimal'}",
+        "price 0.088 {}",
+        "simulation 0.296 {}",
+        "drift 0.085 {}"
+      ]
+    }
+  ]
+}
