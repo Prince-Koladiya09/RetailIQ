@@ -15,6 +15,8 @@ const groups: Record<string, string[]> = {
   Operations: ["jobs", "drift"],
 };
 type Job = {
+  source?: string;
+  currency?: string;
   task: string;
   id: string;
   state: string;
@@ -213,7 +215,13 @@ export default function Home() {
             <h1>{label(task)}</h1>
           </div>
           <div>
-            <span className="badge">Synthetic · USD</span>{" "}
+            <span className="badge">
+              {snapshots.find((j) => j.snapshot === key)?.source ===
+              "retail_demo"
+                ? "Synthetic"
+                : snapshots.find((j) => j.snapshot === key)?.source}{" "}
+              · {snapshots.find((j) => j.snapshot === key)?.currency}
+            </span>{" "}
             <select
               aria-label="Snapshot"
               value={key}
