@@ -1,17 +1,73 @@
 "use client";
 import { useEffect, useState } from "react";
-import Report, { label } from "./Report";
+import { Data, label } from "./Report";
+import Insights from "./Insights";
+import Operations from "./Operations";
+import {
+  LayoutDashboard,
+  Database,
+  Users,
+  ChartNoAxesCombined,
+  ShoppingBasket,
+  ShieldAlert,
+  Package,
+  FlaskConical,
+  Workflow,
+  Activity,
+  Layers,
+  LogOut,
+  RefreshCw,
+  Download,
+} from "lucide-react";
+const sections: Record<string, string> = {
+  Overview: "Executive overview",
+  "Data hub": "Data explorer",
+  Customers: "Customer intelligence",
+  Sales: "Forecasting center",
+  Discovery: "Recommendations",
+  Risk: "Fraud monitoring",
+  Products: "Product intelligence",
+  Evidence: "Experimentation",
+  Models: "Model comparison",
+  Operations: "MLOps",
+};
+const icons = [
+  LayoutDashboard,
+  Database,
+  Users,
+  ChartNoAxesCombined,
+  ShoppingBasket,
+  ShieldAlert,
+  Package,
+  FlaskConical,
+  Workflow,
+  Activity,
+];
+const preferred: Record<string, string> = {
+  overview: "olist",
+  profile: "olist",
+  churn: "online",
+  clv: "online",
+  sales: "online",
+  recommendations: "online",
+  forecast: "m5",
+  fraud: "ieee",
+  baskets: "instacart",
+  reviews: "olist",
+  experiment: "hillstrom",
+  neural: "neural",
+  drift: "online",
+};
 const groups: Record<string, string[]> = {
   Overview: ["overview"],
   "Data hub": ["import", "profile", "features"],
   Customers: ["churn", "segments", "clv"],
-  Sales: ["sales", "forecast"],
-  Discovery: ["recommendations", "baskets"],
-  Risk: ["anomalies", "fraud"],
-  Products: ["reviews", "vision"],
+  Sales: ["forecast", "sales", "inventory", "price"],
+  Discovery: ["recommendations"],
+  Risk: ["fraud", "anomalies"],
+  Products: ["reviews", "baskets"],
   Evidence: ["experiment", "causal"],
-  Decisions: ["inventory", "price", "simulation"],
-  Models: ["churn", "sales", "clv", "reviews", "vision"],
+  Models: ["churn", "sales", "clv", "reviews", "neural"],
   Operations: ["jobs", "drift"],
 };
 type Dataset = {
@@ -31,14 +87,15 @@ type Job = {
   created: number;
 };
 const defaults: Record<string, Record<string, number>> = {
-  experiment: { effect: 2, n: 2000 },
   inventory: {
     stock: 10,
-    demand: 60,
+    series: 1,
     budget: 500,
     capacity: 100,
     pack: 6,
     cost: 5,
+    holding: 1,
+    shortage: 12,
   },
   price: {
     price: 20,
@@ -47,6 +104,7 @@ const defaults: Record<string, Record<string, number>> = {
     lower: 15,
     upper: 28,
     elasticity: -2,
+    capacity: 150,
   },
 };
 export default function Home() {
@@ -54,6 +112,7 @@ export default function Home() {
     [role, setRole] = useState(""),
     [error, fail] = useState(""),
     [jobs, update] = useState<Job[]>([]),
+    [notice, notify] = useState(""),
     [datasets, setDatasets] = useState<Dataset[]>([]),
     [source, setSource] = useState(""),
     [group, nav] = useState("Overview"),
@@ -69,7 +128,11 @@ export default function Home() {
   const snapshots = imports.filter(
     (j, i) => imports.findIndex((x) => x.snapshot === j.snapshot) === i,
   );
-  const key = snapshot || snapshots[0]?.snapshot || "";
+  const key =
+    snapshot ||
+    snapshots.find((j) => j.source === "olist")?.snapshot ||
+    snapshots[0]?.snapshot ||
+    "";
   const selected = snapshots.find((j) => j.snapshot === key);
   const dataset = datasets.find((d) => d.id === selected?.source);
   const choice =
@@ -116,12 +179,38 @@ export default function Home() {
   useEffect(() => {
     if (!token) return;
     let valid = true;
-    Promise.all([api("session"), api("jobs?limit=200")])
-      .then(([s, j]) => {
+    Promise.all([
+      api("session"),
+      api("jobs?limit=200"),
+      api("jobs?task=import&limit=200"),
+    ])
+      .then(([s, recent, imports]) => {
         if (valid) {
+          const j = [
+            ...recent,
+            ...imports.filter(
+              (item: Job) => !recent.some((r: Job) => r.id === item.id),
+            ),
+          ];
           setRole(s.role);
           setDatasets(s.datasets);
-          update(j);
+          const realKeys = new Set(
+            j
+              .filter(
+                (x: Job) =>
+                  x.task === "import" && x.source && x.source !== "retail_demo",
+              )
+              .map((x: Job) => x.snapshot),
+          );
+          update(
+            s.real_only
+              ? j.filter(
+                  (x: Job) =>
+                    realKeys.has(x.snapshot) ||
+                    (x.task === "import" && x.state !== "succeeded"),
+                )
+              : j,
+          );
           sessionStorage.setItem("access", token);
         }
       })
@@ -159,6 +248,20 @@ export default function Home() {
     }
   }, [active, id]);
   function change(t: string) {
+    notify("");
+    if (
+      t !== "import" &&
+      t !== "jobs" &&
+      dataset &&
+      !dataset.tasks.includes(t)
+    ) {
+      const compatible = snapshots.filter((j) =>
+        datasets.find((d) => d.id === j.source)?.tasks.includes(t),
+      );
+      const target =
+        compatible.find((j) => j.source === preferred[t]) || compatible[0];
+      if (target) select(target.snapshot);
+    }
     setSource("");
     view(t);
     pick("");
@@ -222,21 +325,25 @@ export default function Home() {
     <div className="shell">
       <aside>
         <h2>
-          Retail<span>IQ</span>
+          <Layers size={26} /> Retail<span>IQ</span>
         </h2>
         <nav>
-          {Object.keys(groups).map((g) => (
-            <button
-              key={g}
-              aria-current={group === g}
-              onClick={() => {
-                nav(g);
-                change(groups[g][0]);
-              }}
-            >
-              {g}
-            </button>
-          ))}
+          {Object.keys(groups).map((g, i) => {
+            const Icon = icons[i];
+            return (
+              <button
+                key={g}
+                aria-current={group === g}
+                onClick={() => {
+                  nav(g);
+                  change(groups[g][0]);
+                }}
+              >
+                <Icon size={17} />
+                {sections[g]}
+              </button>
+            );
+          })}
         </nav>
         <button
           onClick={() => {
@@ -244,14 +351,14 @@ export default function Home() {
             location.reload();
           }}
         >
-          Sign out · {role}
+          <LogOut size={16} /> Sign out · {role}
         </button>
       </aside>
       <main>
         <header>
           <div>
-            <small>WORKSPACE / {group.toUpperCase()}</small>
-            <h1>{label(task)}</h1>
+            <small>RETAILIQ &nbsp; / &nbsp; ANALYTICS</small>
+            <h1>{sections[group]}</h1>
           </div>
           <div>
             <span className="badge">
@@ -291,31 +398,35 @@ export default function Home() {
             ))}
           </div>
         )}
+        {notice && <p role="status">{notice}</p>}
         {errorBox}
         {task === "jobs" ? (
-          <article>
-            <h2>Recent activity</h2>
-            {jobs.map((j) => (
-              <div className="bar job" key={j.id}>
-                <button
-                  onClick={() => {
-                    nav(
-                      Object.keys(groups).find((g) =>
-                        groups[g].includes(j.task),
-                      ) || "Operations",
-                    );
-                    change(j.task);
-                    pick(j.id);
-                    select(j.snapshot || "");
-                  }}
-                >
-                  {label(j.task)}
-                </button>
-                <small>{new Date(j.created * 1000).toLocaleString()}</small>
-                {j.state}
-              </div>
-            ))}
-          </article>
+          <>
+            <Operations jobs={jobs} api={api} />
+            <article>
+              <h2>Recent activity</h2>
+              {jobs.map((j) => (
+                <div className="bar job" key={j.id}>
+                  <button
+                    onClick={() => {
+                      nav(
+                        Object.keys(groups).find((g) =>
+                          groups[g].includes(j.task),
+                        ) || "Operations",
+                      );
+                      change(j.task);
+                      pick(j.id);
+                      select(j.snapshot || "");
+                    }}
+                  >
+                    {label(j.task)}
+                  </button>
+                  <small>{new Date(j.created * 1000).toLocaleString()}</small>
+                  {j.state}
+                </div>
+              ))}
+            </article>
+          </>
         ) : (
           <>
             {importing && (
@@ -353,6 +464,23 @@ export default function Home() {
                 This analysis is unavailable for the selected dataset. Switch
                 snapshots to use a compatible source.
               </p>
+            )}
+            {defaults[task] && (
+              <article>
+                <h2>
+                  {task === "inventory"
+                    ? "Seven-day replenishment"
+                    : "Price sensitivity"}
+                </h2>
+                <p>
+                  {task === "inventory"
+                    ? "Series 1–20 follow the M5 forecast selector order. Demand is the sum of the seven forecast days. Enter current site stock, costs and constraints."
+                    : "Enter observed price, volume, bounds and an assumed elasticity. The simulation uses your inputs in GBP."}
+                </p>
+                <small>
+                  Scenario assumptions only. Nothing is ordered or changed.
+                </small>
+              </article>
             )}
             <form
               key={task}
@@ -399,6 +527,7 @@ export default function Home() {
                       (!key && !importing)
                     }
                   >
+                    <RefreshCw size={15} />
                     {importing ? "Import dataset" : "Run analysis"}
                   </button>
                 )}
@@ -448,6 +577,7 @@ export default function Home() {
                       })
                     }
                   >
+                    <Download size={15} />
                     Export JSON
                   </button>
                 )}
@@ -516,7 +646,31 @@ export default function Home() {
                       )}
                     </p>
                   )}
-                <Report key={current} data={active.result} />
+                <Insights
+                  key={current}
+                  d={active.result}
+                  unit={selected?.currency || ""}
+                  group={group}
+                  review={
+                    role === "viewer"
+                      ? undefined
+                      : (line) =>
+                          act(async () => {
+                            await api(
+                              "anomalies/" +
+                                current +
+                                "/review?disposition=investigate&line=" +
+                                encodeURIComponent(line),
+                              {},
+                            );
+                            notify("Investigation recorded for " + line);
+                          })
+                  }
+                />
+                <details className="raw">
+                  <summary>Results &amp; methods</summary>
+                  <Data value={active.result} />
+                </details>
               </>
             )}
           </>

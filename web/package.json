@@ -9,9 +9,11 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "lucide-react": "^1.96.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
