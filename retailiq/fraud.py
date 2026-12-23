@@ -1,0 +1,30 @@
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score
+
+
+def fraud(path, delay_seconds=86400, budget=50):
+    df = pd.read_csv(
+        path, usecols=["TransactionID", "TransactionDT", "TransactionAmt", "isFraud"]
+    ).sort_values("TransactionDT")
+    if df.TransactionID.duplicated().any() or delay_seconds < 0 or budget < 1:
+        raise ValueError("invalid benchmark")
+    cut = df.TransactionDT.quantile(0.8)
+    train = df[df.TransactionDT + delay_seconds < cut]
+    test = df[df.TransactionDT >= cut]
+    result = {}
+    for group in [train, test]:
+        if set(group.isFraud) != {0, 1}:
+            raise ValueError("need both labels")
+    for name, model in [
+        ("logistic", LogisticRegression()),
+        ("forest", RandomForestClassifier(random_state=42, class_weight="balanced")),
+    ]:
+        model.fit(train[["TransactionAmt"]], train.isFraud)
+        p = model.predict_proba(test[["TransactionAmt"]])[:, 1]
+        result[name] = dict(
+            ap=average_precision_score(test.isFraud, p),
+            precision=test.isFraud.iloc[p.argsort()[-budget:]].mean(),
+        )
+    return dict(prevalence=test.isFraud.mean(), delay=delay_seconds, models=result)
