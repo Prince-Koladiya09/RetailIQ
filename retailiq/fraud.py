@@ -36,4 +36,13 @@ def evaluate(df, delay_seconds=86400, budget=50):
             ap=average_precision_score(test.isFraud, p),
             precision=test.isFraud.iloc[p.argsort()[-budget:]].mean(),
         )
-    return dict(prevalence=test.isFraud.mean(), delay=delay_seconds, models=result)
+    priorities = test.assign(score=p).nlargest(budget, "score")
+    return dict(
+        prevalence=test.isFraud.mean(),
+        delay=delay_seconds,
+        models=result,
+        alerts=priorities[["TransactionID", "TransactionAmt", "score", "isFraud"]].to_dict(
+            "records"
+        ),
+        samples=len(test),
+    )

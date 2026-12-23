@@ -86,13 +86,33 @@ def online(z):
 
 
 def extract(source, z):
+    if source == "hillstrom":
+        campaign = pd.read_csv(z.open(z.namelist()[0]))
+        if (
+            set(campaign.segment) != {"No E-Mail", "Mens E-Mail", "Womens E-Mail"}
+            or campaign.isna().any().any()
+        ):
+            raise ValueError("Incomplete campaign")
+        return dict(campaign=campaign)
     if source == "online":
         return online(z)
     if source == "olist":
         with tempfile.TemporaryDirectory() as folder:
             for name in ["orders", "customers", "order_items", "products"]:
                 z.extract(f"olist_{name}_dataset.csv", folder)
-            return olist(Path(folder))
+            t = olist(Path(folder))
+            reviews = pd.read_csv(
+                z.open("olist_order_reviews_dataset.csv"),
+                usecols=["review_score", "review_comment_message", "order_id"],
+            )
+            t["reviews"] = reviews.rename(
+                columns={
+                    "review_score": "rating",
+                    "review_comment_message": "body",
+                    "order_id": "order",
+                }
+            ).dropna()
+            return t
     if source == "m5":
         calendar = pd.read_csv(z.open("calendar.csv")).set_index("d")
         sales = pd.read_csv(

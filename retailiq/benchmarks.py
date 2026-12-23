@@ -2,6 +2,14 @@
 
 
 def report(t, task):
+    if "scores" in t:
+        return dict(evaluations=t["scores"].to_dict("records"))
+    if "campaign" in t:
+        from .campaign import analyze
+
+        return dict(
+            outcomes=[analyze(t["campaign"], metric) for metric in ("conversion", "visit", "spend")]
+        )
     if task == "profile":
         return {
             name: dict(rows=len(a), missing=a.isna().sum().to_dict(), stats=a.describe().to_dict())
@@ -33,7 +41,12 @@ def report(t, task):
                 horizon_days=7,
                 scope="First 20 item-store series, units sold",
                 series={
-                    k: backtest(t["series"][k].to_numpy(float)) for k in t["series"] if k != "date"
+                    k: dict(
+                        **backtest(t["series"][k].to_numpy(float)),
+                        history=t["series"][k].tail(28).tolist(),
+                    )
+                    for k in t["series"]
+                    if k != "date"
                 },
             )
     if "transactions" in t:

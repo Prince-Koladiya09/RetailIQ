@@ -8,10 +8,22 @@ from .data import digest, store, validate
 from .db import home
 
 SOURCES = {
+    "hillstrom": (
+        "Hillstrom campaign",
+        "customers",
+        "campaign",
+        "Randomized email assignment with two-week conversion and spend.",
+    ),
+    "neural": (
+        "Neural evaluations",
+        "runs",
+        "scores",
+        "Measured CPU evaluations from Fashion-MNIST, Olist and M5.",
+    ),
     "olist": (
         "Olist Brazil",
         "BRL",
-        "customers orders products items",
+        "customers orders products items reviews",
         "Delivered merchandise, excluding freight. São Paulo standard time for repeated hours.",
     ),
     "online": (
@@ -41,10 +53,21 @@ SOURCES = {
 }
 COMMON = ["overview", "profile", "features"]
 EXTRA = {
-    "olist": ["segments", "anomalies", "drift"],
-    "online": ["segments", "anomalies", "drift", "sales", "churn", "clv"],
+    "olist": ["segments", "anomalies", "drift", "reviews"],
+    "online": [
+        "segments",
+        "anomalies",
+        "drift",
+        "sales",
+        "churn",
+        "clv",
+        "recommendations",
+        "price",
+    ],
+    "hillstrom": ["experiment", "causal"],
+    "neural": ["neural"],
     "ieee": ["fraud"],
-    "m5": ["forecast"],
+    "m5": ["forecast", "inventory"],
     "instacart": ["baskets"],
 }
 BASE = home / "datasets" / "ready"

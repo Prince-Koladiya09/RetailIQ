@@ -1,3 +1,6 @@
+import numpy as np
+
+
 def lines(t):
     o = t["orders"]
     return (
@@ -22,6 +25,9 @@ def overview(t):
         aov=float(x.sales.sum() / count),
         customers=x.user.nunique(),
         trend=x.groupby(month).sales.sum().to_dict(),
+        monthly_orders=x.groupby(month).order.nunique().to_dict(),
+        monthly_customers=x.groupby(month).user.nunique().to_dict(),
+        top=x.groupby("sku").sales.sum().nlargest(8).to_dict(),
         products=x.groupby("sku").sales.sum().to_dict(),
         cohorts=active.to_dict("records"),
     )
@@ -31,7 +37,19 @@ def profile(t):
     x = lines(t)
     num = x[["qty", "price", "sales"]]
     q = num.quantile(0.75)
+    distributions = {}
+    for col in num:
+        values = num[col].to_numpy()
+        ceiling = np.quantile(values, 0.99)
+        counts, edges = np.histogram(np.minimum(values, ceiling), bins=16)
+        distributions[col] = dict(
+            counts=counts.tolist(),
+            edges=edges.tolist(),
+            probabilities=(counts / len(values)).tolist(),
+            p99=ceiling,
+        )
     return dict(
+        distributions=distributions,
         nulls=x.isna().sum().to_dict(),
         duplicates=int(x.duplicated().sum()),
         types=x.dtypes.astype(str).to_dict(),

@@ -28,7 +28,10 @@ def reviews(frame):
     majority = np.full(len(test), unique[counts.argmax()])
     topics = NMF(n_components=3, random_state=42, init="random").fit(a)
     return dict(
-        labels="Weak rating labels, English, negative / neutral / positive",
+        labels="Weak rating labels, negative / neutral / positive",
+        sentiment=dict(
+            zip(["negative", "neutral", "positive"], [int((pred == i).sum()) for i in (-1, 0, 1)])
+        ),
         samples=len(test),
         baseline=f1_score(y[test], majority, average="macro"),
         macro_f1=f1_score(y[test], pred, average="macro"),
