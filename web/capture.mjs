@@ -1,4 +1,4 @@
-// Capture only the synthetic demonstration in the local Compose stack.
+// Capture aggregate sales from the local Olist report.
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 const token = execFileSync(
@@ -25,7 +25,8 @@ try {
   await page.getByLabel("Access token").fill(token);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByText("Monthly merchandise sales").waitFor();
-  await page.getByText("Synthetic · USD").waitFor();
+  await page.getByText("Olist Brazil · BRL").waitFor();
+  await page.waitForTimeout(1800);
   await page.screenshot({ path: "docs/overview.png" });
 } finally {
   await browser.close();

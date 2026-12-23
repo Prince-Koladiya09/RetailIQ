@@ -25,3 +25,15 @@ uv run python scripts/load_catalog.py
 ```
 
 The preparation step needs local memory for full workbooks and wide matrices. Compose mounts only the ready directory read-only. The last command submits imports and core reports for all five sources and requires the local Compose admin environment. Each job verifies prepared checksums. The application stores archive name and digest in the import result. Access is limited to the local demo organization. No dataset download occurs in CI.
+
+## Additional real inputs
+
+The deployed catalog also uses [Kevin Hillstrom's randomized email study](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html?m=0) from the [Kaggle archive](https://www.kaggle.com/datasets/bofulee/kevin-hillstrom-minethatdata-e-mailanalytics) and the public [Fashion-MNIST benchmark](https://github.com/zalandoresearch/fashion-mnist). Place the Hillstrom ZIP under .local/datasets and run the following command before loading the catalog.
+
+```sh
+uv run python -m scripts.prepare_data hillstrom kevin-hillstrom-minethatdata-e-mailanalytics.zip
+```
+
+For the neural runs, place train-images-idx3-ubyte.gz, train-labels-idx1-ubyte.gz, t10k-images-idx3-ubyte.gz and t10k-labels-idx1-ubyte.gz from Fashion-MNIST under .local/datasets. Prepare M5 and Olist first. In a separate Python 3.12 environment with CPU PyTorch, install requirements-neural.txt and run `python scripts/neural.py`. This trains the models locally. The raw weights remain private. The catalog imports the measured score table only. See [methods and limits](capabilities.md).
+
+The original Olist ZIP must include the review CSV for sentiment analysis. Re-run Olist preparation and import if migrating an older snapshot. Preparation reads nonempty comments and scores without adding them to the sales join. The real-data workspace can be used with individual prepared sources via Data explorer. The batch load command expects the complete catalog.

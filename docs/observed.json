@@ -1,0 +1,268 @@
+{
+  "churn": {
+    "snapshot": "d5079e70913847ffa2741e518e558db9d957ca88db715abd9106abe625fcbbcd",
+    "winner": "boost",
+    "validation": {
+      "baseline": 0.4679226069246436,
+      "logistic": 0.5756365872501634,
+      "neighbors": 0.5563575182737066,
+      "bayes": 0.5689223097380456,
+      "svm": 0.5911714114064598,
+      "forest": 0.5783912796935785,
+      "boost": 0.6164862162453306,
+      "linear 0.1": 0.5748742567750832,
+      "linear 10.0": 0.5768810227650432
+    },
+    "test": 0.5579138038545979,
+    "baseline": 0.4095153401511783,
+    "metric": "average precision",
+    "samples": 2249
+  },
+  "sales": {
+    "snapshot": "d5079e70913847ffa2741e518e558db9d957ca88db715abd9106abe625fcbbcd",
+    "winner": "ridge",
+    "validation": {
+      "baseline": 332.1485460204536,
+      "ridge": 309.7880340924963,
+      "forest": 338.495109048466,
+      "boost": 333.30229041560875,
+      "linear 0.1": 312.308467972182,
+      "linear 10.0": 312.343330300425
+    },
+    "test": 318.8805294754817,
+    "baseline": 357.55954773869354,
+    "metric": "MAE",
+    "samples": 2587
+  },
+  "clv": {
+    "snapshot": "d5079e70913847ffa2741e518e558db9d957ca88db715abd9106abe625fcbbcd",
+    "winner": "baseline",
+    "validation": {
+      "baseline": 927.7796090146749,
+      "ridge": 1790.5014815057514,
+      "forest": 1712.3704320230609,
+      "boost": 1730.497953481419,
+      "linear 0.1": 1810.2898309844106,
+      "linear 10.0": 1802.0685386209905
+    },
+    "test": 1750.5103756268807,
+    "baseline": 1750.5103756268807,
+    "metric": "MAE",
+    "samples": 1994
+  },
+  "recommendations": {
+    "snapshot": "d5079e70913847ffa2741e518e558db9d957ca88db715abd9106abe625fcbbcd",
+    "cut": "2011-11-09 12:50:00+00:00",
+    "users": 1648,
+    "precision": 0.13956310679611578,
+    "recall": 0.0359770744780347,
+    "baseline": 0.0208050834583044
+  },
+  "experiment": {
+    "snapshot": "123faacbc11817a2d37c06f4824aa8955558c1ec13dac8af9a75b17ab6582397",
+    "outcomes": [
+      {
+        "metric": "conversion",
+        "control": 0.005726086548390125,
+        "control_n": 21306,
+        "sample": 64000,
+        "arms": [
+          {
+            "arm": "Mens E-Mail",
+            "n": 21307,
+            "average": 0.01253109306800582,
+            "effect": 0.006805006519615695,
+            "low": 0.005014344671481532,
+            "high": 0.008640723396917826,
+            "p": 1.5232235005955427e-13,
+            "adjusted": 3.0464470011910854e-13
+          },
+          {
+            "arm": "Womens E-Mail",
+            "n": 21387,
+            "average": 0.008837144059475383,
+            "effect": 0.003111057511085258,
+            "low": 0.001501657131877008,
+            "high": 0.004745471313672931,
+            "p": 0.00015710512910668448,
+            "adjusted": 0.00015710512910668448
+          }
+        ],
+        "srm": 0.9036929575604196,
+        "assumption": "Two-week intention-to-treat effect vs no email. Assumes randomized assignment, complete follow-up and no interference. Pointwise 95% intervals. Holm correction within each outcome."
+      },
+      {
+        "metric": "visit",
+        "control": 0.10616727682343002,
+        "control_n": 21306,
+        "sample": 64000,
+        "arms": [
+          {
+            "arm": "Mens E-Mail",
+            "n": 21307,
+            "average": 0.18275684047496127,
+            "effect": 0.07658956365153125,
+            "low": 0.06995330808373154,
+            "high": 0.08322674127411137,
+            "p": 5.685165482802317e-112,
+            "adjusted": 1.1370330965604634e-111
+          },
+          {
+            "arm": "Womens E-Mail",
+            "n": 21387,
+            "average": 0.151400383410483,
+            "effect": 0.045233106587052985,
+            "low": 0.03889409535998813,
+            "high": 0.051574342962213596,
+            "p": 3.1824031593349214e-44,
+            "adjusted": 3.1824031593349214e-44
+          }
+        ],
+        "srm": 0.9036929575604196,
+        "assumption": "Two-week intention-to-treat effect vs no email. Assumes randomized assignment, complete follow-up and no interference. Pointwise 95% intervals. Holm correction within each outcome."
+      },
+      {
+        "metric": "spend",
+        "control": 0.6527893551112361,
+        "control_n": 21306,
+        "sample": 64000,
+        "arms": [
+          {
+            "arm": "Mens E-Mail",
+            "n": 21307,
+            "average": 1.422616511005773,
+            "effect": 0.7698271558945368,
+            "low": 0.48514912892878365,
+            "high": 1.0545051828602898,
+            "p": 1.1571368879646323e-07,
+            "adjusted": 2.3142737759292647e-07
+          },
+          {
+            "arm": "Womens E-Mail",
+            "n": 21387,
+            "average": 1.0772015710478329,
+            "effect": 0.4244122159365967,
+            "low": 0.16896450721722805,
+            "high": 0.6798599246559653,
+            "p": 0.0011284596637324692,
+            "adjusted": 0.0011284596637324692
+          }
+        ],
+        "srm": 0.9036929575604196,
+        "assumption": "Two-week intention-to-treat effect vs no email. Assumes randomized assignment, complete follow-up and no interference. Pointwise 95% intervals. Holm correction within each outcome."
+      }
+    ]
+  },
+  "reviews": {
+    "snapshot": "6e2f7b8f7775cb4c153caf708a56f4f1442212ccf41cc3120a781e4d471b3075",
+    "macro_f1": 0.6014484954110454,
+    "baseline": 0.2611897079506908,
+    "samples": 4901
+  },
+  "forecast": {
+    "snapshot": "0e20098435c9700cf4f5fb4aef4ad26d4140ccaa34d2f26be106146de35dddc5",
+    "as_of": "2016-05-22",
+    "scope": "First 20 item-store series, units sold",
+    "mae": 1.748788620998744,
+    "weekly_mae": 2.45,
+    "coverage": 0.8214285714285714
+  },
+  "fraud": {
+    "snapshot": "274d7a08d204bd40ec14ea843e810f7c729d83dd853128629ffedb5586260b9d",
+    "prevalence": 0.034409184813899145,
+    "models": {
+      "logistic": {
+        "ap": 0.0364681416865222,
+        "precision": 0.0
+      },
+      "forest": {
+        "ap": 0.071421774320469,
+        "precision": 0.4
+      }
+    },
+    "samples": 118108
+  },
+  "neural": {
+    "snapshot": "e88461a4cefa2caf0f881694ad97c955ac70952ad2783a0fe53747522d605f87",
+    "evaluations": [
+      {
+        "model": "RNN",
+        "train": 1733,
+        "epochs": 15,
+        "loss_start": 0.9289011950790023,
+        "loss_end": 0.23689981443787061,
+        "version": "48a90821736ae8b1f66fbf5d5b0273bedffe48531c8ef123593ac44a47b382df",
+        "source": "M5 daily units",
+        "test": 180,
+        "metric": "One-step MAE",
+        "value": 3675.9775390625,
+        "baseline": 3956.86669921875
+      },
+      {
+        "model": "LSTM",
+        "train": 1733,
+        "epochs": 15,
+        "loss_start": 0.9206644851763814,
+        "loss_end": 0.18895895360386997,
+        "version": "5d2fe1e3ea63ced5cd7a49ac1d86d61baae6617a30c399efe946238de61d210a",
+        "source": "M5 daily units",
+        "test": 180,
+        "metric": "One-step MAE",
+        "value": 3203.887451171875,
+        "baseline": 3956.86669921875
+      },
+      {
+        "model": "GRU",
+        "train": 1733,
+        "epochs": 15,
+        "loss_start": 0.907437026466308,
+        "loss_end": 0.17188787332209837,
+        "version": "d3df7a5a0261eea88be59059e4d6f6b2c3b47f3b9b31a37d333d72f08a748073",
+        "source": "M5 daily units",
+        "test": 180,
+        "metric": "One-step MAE",
+        "value": 2965.2373046875,
+        "baseline": 3956.86669921875
+      },
+      {
+        "model": "Autoencoder",
+        "train": 8000,
+        "epochs": 4,
+        "loss_start": 0.11005015410482884,
+        "loss_end": 0.013743606641888619,
+        "version": "4f04d652ef4656cf4446894b1f1a8ae8489ea6679de9411807498694c5920ed1",
+        "source": "Fashion-MNIST",
+        "test": 5000,
+        "metric": "Pixel MSE",
+        "value": 0.01307893916964531,
+        "baseline": 0.08651725202798843
+      },
+      {
+        "model": "CNN transfer",
+        "train": 10000,
+        "epochs": 6,
+        "loss_start": 1.1214018863916397,
+        "loss_end": 0.4574938684463501,
+        "version": "75d1d08d8567966b3ab4e6661902eb9c2005f7bf49783bb76e420133ef50fbc1",
+        "source": "Fashion-MNIST",
+        "test": 5000,
+        "metric": "Accuracy",
+        "value": 0.8209999799728394,
+        "baseline": 0.09640000015497208
+      },
+      {
+        "model": "Transformer",
+        "train": 14531,
+        "epochs": 5,
+        "loss_start": 0.6152651144763196,
+        "loss_end": 0.35772589812397865,
+        "version": "264da2a8b4d6e856103f9f3be25096591b4e128b54d3edb402b46f9565a67359",
+        "source": "Olist reviews",
+        "test": 3469,
+        "metric": "Macro F1",
+        "value": 0.5806175554577627,
+        "baseline": 0.2590046418708502
+      }
+    ]
+  }
+}

@@ -1,4 +1,6 @@
-# Development release coverage
+# Original milestone coverage
+
+Historical record of the initial implementation. See [current coverage](capabilities.md) for the real-data release.
 
 The specifications describe a larger target. A phase record denotes an implementation checkpoint. Production gates remain open.
 

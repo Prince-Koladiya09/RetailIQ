@@ -1,4 +1,6 @@
-# Model cards and evaluation
+# Fixture model cards
+
+These figures describe test fixtures only. See [current model evidence](observed.json) and [evaluation scope](capabilities.md) for real runs.
 
 Use for exploring methods on simulated retail data. No autonomous decisions. Read held-out metrics alongside baselines. All measured examples below use the default seeded fixture. See benchmark.json for repetitions.
 
