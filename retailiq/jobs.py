@@ -28,6 +28,10 @@ def submit(org, actor, token, task, params):
 
 def execute(org, task, params):
     if task == "import":
+        if "raw" in params:
+            from .importer import ingest
+
+            return ingest(org, params)
         return publish(org, "retail_demo", demo(**params), params.get("seed", 42))
     from .runner import run
 

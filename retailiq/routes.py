@@ -46,6 +46,10 @@ def jobs(
             dict(
                 id=r.id,
                 state=r.state,
+                source=json.loads(r.result or "{}").get("source") if r.task == "import" else None,
+                currency=json.loads(r.result or "{}").get("currency")
+                if r.task == "import"
+                else None,
                 task=r.task,
                 created=r.created,
                 snapshot=json.loads(r.args).get("snapshot")
