@@ -1,0 +1,3 @@
+# Phase 12
+
+Clean local clone of the release code. `uv sync --offline --locked`, `npm --prefix web ci --offline --no-audit --no-fund`, `python -m pytest -q --disable-warnings` (22 passed, one warning), `python -m retailiq demo`, `npm --prefix web run build` and `python scripts/e2e.py` (1 Chromium test passed in 10.8s) exited 0. `ruff check`, `ruff format --check`, `mypy retailiq` and OpenAPI equality passed on the working checkout. Docker Compose rebuilt, started and passed `python scripts/compose_smoke.py` via the Next proxy and PostgreSQL worker. Notebook code executed with linear parity max error 3.59e-8. See coverage.md for open items. No production certification or real benchmark claims.
