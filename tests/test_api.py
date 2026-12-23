@@ -32,5 +32,11 @@ def test_integration_api():
     ]:
         r = c.post(f"models/{id}/{mode}", json=dict(expected=expect, reason="test"))
         assert r.json()["champion"] == target, r.text
+    assert c.get("predictions/sales/" + key).json()["predictions"]
+    alert, _ = run("anomalies", key)
+    line = c.get("jobs/" + alert).json()["result"]["detectors"]["iqr"]["alerts"][0]["line"]
+    assert not c.post(
+        f"anomalies/{alert}/review", params=dict(line=line, disposition="investigate")
+    ).json()["verified_label"]
     c.headers["Authorization"] = "Bearer " + token("admin", "other")
     assert c.get("jobs/" + a).status_code == 403
